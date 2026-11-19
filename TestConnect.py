@@ -1,8 +1,8 @@
 import pypyodbc as odbc # bE SURE TO INSTALL THIS FIRST. Also read text below this.
 #First video by prof is unnecessary if you just watch the second but that guy is a lil more annoying to me than the first. The third vid seems to be about web applications at some point.
 
-DRIVER_NAME = 'SQL SERVER' # Do not change this unless u know what it does.
-SERVER_NAME = r'Wimdows/SQLEXPRESS' # Change this to match your server name, can use "SELECT @@ServerName" in SQL.
+DRIVER_NAME = 'SQL SERVER'  # Do not change this unless u know what it does.
+SERVER_NAME = r'Wimdows\SQLEXPRESS'  # Change this to match your server name, can use "SELECT @@ServerName" in SQL.
 DATABASE_NAME = 'WamusementParkLand'
 
 connection_string = f"""
@@ -11,22 +11,39 @@ connection_string = f"""
     DATABASE={DATABASE_NAME};
     Trusted_Connection=yes;
 """
+class SQLQueryError(Exception):
+    def __init__(self, message):
+        self.message = message
 
-conn = odbc.connect(connection_string)
-print(conn) # Test for connection.
+def execute_query(query, max_rows=1000):
 
-# cursor = conn.cursor() # not sure what a cursor is, but is what we use.
-#
-# insert_query = """
-# INSERT INTO EMPLOYEE (EMP_ID, EMP_HIREDATE, EMP_FNAME, EMP_LNAME)
-# VALUES (?, ?, ?, ?);
-# """ # This is the Query above, but we pass the values below.
-#
-# values = (11111, '2002-DEC-23', 'Luc', 'Chapman')
-#
-# cursor.execute(insert_query, values) # does the thing.
-# conn.commit() # Don't commit before executing unless u r an idiot like me.
+    conn = odbc.connect(connection_string)
+    try:
+        cursor = conn.cursor()
+        cursor.execute(query)
+        results = []
+        while True:
+            if cursor.description:
+                columns = [col[0] for col in cursor.description]
+                rows = cursor.fetchmany(max_rows)
 
-# cursor.close()
-conn.close()
-# This code works, I used it to add myself to the test database I made.
+                results.append({
+                    "columns": columns,
+                    "rows": rows,
+                    "truncated": len(rows) == max_rows
+                })
+            else:
+                count = cursor.rowcount
+                if count >= 0:
+                    results.append({"message": f"{count} rows affected"})
+                else:
+                    results.append({"message": "Completed Successfully"})
+            if not cursor.nextset():
+                break
+        conn.commit()
+        return results
+    except odbc.Error as e:
+        conn.rollback()
+        raise SQLQueryError(str(e)) from e
+    finally:
+        conn.close()
