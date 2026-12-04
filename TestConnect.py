@@ -1,8 +1,7 @@
-import pypyodbc as odbc # bE SURE TO INSTALL THIS FIRST. Also read text below this.
-#First video by prof is unnecessary if you just watch the second but that guy is a lil more annoying to me than the first. The third vid seems to be about web applications at some point.
+import pypyodbc as odbc 
 
-DRIVER_NAME = 'SQL SERVER'  # Do not change this unless u know what it does.
-SERVER_NAME = r'Wimdows\SQLEXPRESS'  # Change this to match your server name, can use "SELECT @@ServerName" in SQL.
+DRIVER_NAME = 'SQL SERVER'
+SERVER_NAME = r'Wimdows\SQLEXPRESS' 
 DATABASE_NAME = 'WamusementParkLand'
 
 connection_string = f"""
